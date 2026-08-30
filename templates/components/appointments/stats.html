@@ -1,0 +1,50 @@
+<section class="grid grid-cols-4 gap-6">
+
+    <!-- Today's Appointments -->
+    <div class="card">
+
+        <p class="label">Today's Appointments</p>
+
+        <h2 class="stat">
+            {{ today_appointments }}
+        </h2>
+
+    </div>
+
+
+    <!-- Confirmed -->
+    <div class="card">
+
+        <p class="label">Confirmed</p>
+
+        <h2 class="stat">
+            {{ confirmed_count }}
+        </h2>
+
+    </div>
+
+
+    <!-- Pending -->
+    <div class="card">
+
+        <p class="label">Pending</p>
+
+        <h2 class="stat">
+            {{ pending_count }}
+        </h2>
+
+    </div>
+
+
+    <!-- Completed -->
+    <div class="card">
+
+        <p class="label">Completed</p>
+
+        <h2 class="stat">
+            {{ completed_count }}
+        </h2>
+
+    </div>
+
+</section>

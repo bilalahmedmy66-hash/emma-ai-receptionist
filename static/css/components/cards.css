@@ -1,0 +1,119 @@
+/* ==========================================
+   CARD
+========================================== */
+
+.card{
+
+    background:var(--surface);
+
+    border:1px solid var(--border);
+
+    border-radius:22px;
+
+    padding:24px;
+
+    box-shadow:var(--shadow);
+
+    transition:var(--transition);
+
+}
+
+.card:hover{
+
+    transform:translateY(-3px);
+
+    border-color:var(--primary);
+
+}
+
+/* ==========================================
+   KPI CARD
+========================================== */
+
+.kpi-card{
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+}
+
+.kpi-left{
+
+    display:flex;
+
+    flex-direction:column;
+
+}
+
+.kpi-label{
+
+    color:var(--text-3);
+
+    font-size:14px;
+
+}
+
+.kpi-value{
+
+    margin-top:10px;
+
+    font-size:34px;
+
+    font-weight:800;
+
+}
+
+.kpi-icon{
+
+    width:64px;
+
+    height:64px;
+
+    border-radius:18px;
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    background:rgba(79,70,229,.15);
+
+    color:var(--primary);
+
+}
+
+/* ==========================================
+   PAGE HEADER
+========================================== */
+
+.page-header{
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    margin-bottom:32px;
+
+}
+
+.page-title{
+
+    font-size:34px;
+
+    font-weight:800;
+
+}
+
+.page-subtitle{
+
+    margin-top:6px;
+
+    color:var(--text-3);
+
+}

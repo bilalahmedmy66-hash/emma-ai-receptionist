@@ -1,0 +1,746 @@
+{% extends "layout/base.html" %}
+
+{% block title %}Emma — Dashboard{% endblock %}
+
+{% block page_heading %}Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+    .dashboard-page {
+        max-width: 1500px;
+        margin: 0 auto;
+    }
+
+    .dashboard-hero {
+        margin-bottom: 24px;
+    }
+
+    .dashboard-title {
+        margin: 0;
+        font-size: clamp(30px, 4vw, 48px);
+        line-height: 1.05;
+        font-weight: 800;
+        color: #d9b26e;
+    }
+
+    .dashboard-subtitle {
+        margin: 8px 0 0;
+        color: #9aa0a6;
+        font-size: 14px;
+    }
+
+    .dashboard-section {
+        margin-bottom: 20px;
+        padding: 21px;
+        border-radius: 17px;
+        border: 1px solid rgba(255,255,255,.08);
+        background: #151515;
+    }
+
+    .dashboard-section-title {
+        margin: 0 0 17px;
+        color: #d9b26e;
+        font-size: 18px;
+        font-weight: 700;
+    }
+
+    .dashboard-cards {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 14px;
+    }
+
+    .dashboard-card {
+        min-width: 0;
+        min-height: 90px;
+        padding: 17px;
+        border-radius: 15px;
+        border: 1px solid rgba(255,255,255,.08);
+        background: #1d1d1d;
+    }
+
+    .dashboard-card p {
+        margin: 0;
+        color: #9aa0a6;
+        font-size: 12px;
+    }
+
+    .dashboard-card h2 {
+        margin: 9px 0 0;
+        color: #d9b26e;
+        font-size: 25px;
+        overflow-wrap: anywhere;
+    }
+
+    .dashboard-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+        gap: 20px;
+    }
+
+    .chart-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .chart-card {
+        min-width: 0;
+        height: 310px;
+        padding: 15px;
+        border-radius: 14px;
+        background: #1d1d1d;
+        position: relative;
+    }
+
+    .chart-card canvas {
+        width: 100% !important;
+        height: 100% !important;
+    }
+
+    .table-wrap {
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+        width: 100%;
+        min-width: 700px;
+        border-collapse: collapse;
+    }
+
+    th,
+    td {
+        padding: 12px;
+        border-bottom: 1px solid #292929;
+        text-align: left;
+        font-size: 13px;
+        white-space: nowrap;
+    }
+
+    th {
+        color: #9aa0a6;
+        font-weight: 600;
+    }
+
+    .status {
+        display: inline-block;
+        padding: 5px 9px;
+        border-radius: 99px;
+        background: #292929;
+        font-size: 11px;
+    }
+
+    .btn {
+        display: inline-block;
+        border: 0;
+        border-radius: 8px;
+        padding: 8px 11px;
+        color: #fff;
+        font-size: 12px;
+        cursor: pointer;
+        text-decoration: none;
+        margin: 2px;
+    }
+
+    .confirm {
+        background: #2b8a3e;
+    }
+
+    .complete {
+        background: #1864ab;
+    }
+
+    .secondary {
+        background: #333;
+    }
+
+    .search {
+        width: 100%;
+        padding: 12px;
+        margin-bottom: 12px;
+        border: 1px solid rgba(255,255,255,.08);
+        border-radius: 9px;
+        background: #202020;
+        color: #fff;
+        outline: 0;
+    }
+
+    .list {
+        display: grid;
+        gap: 9px;
+    }
+
+    .list-item {
+        padding: 13px;
+        border-radius: 11px;
+        background: #1d1d1d;
+    }
+
+    .list-item strong {
+        display: block;
+        color: #eee;
+    }
+
+    .list-item span {
+        color: #9aa0a6;
+        font-size: 12px;
+    }
+
+    .profile {
+        min-height: 125px;
+        padding: 17px;
+        border-radius: 13px;
+        background: #1d1d1d;
+        color: #eee;
+        overflow-wrap: anywhere;
+    }
+
+    .empty {
+        padding: 18px;
+        color: #9aa0a6;
+    }
+
+    .quick-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+    }
+
+    @media (max-width: 1200px) {
+        .dashboard-cards {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 900px) {
+        .dashboard-grid,
+        .chart-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .dashboard-cards {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 520px) {
+        .dashboard-cards {
+            grid-template-columns: 1fr;
+        }
+
+        .dashboard-section {
+            padding: 15px;
+        }
+
+        .chart-card {
+            height: 260px;
+        }
+
+        .quick-actions .btn {
+            flex: 1 1 140px;
+            text-align: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-page">
+
+    <header class="dashboard-hero">
+        <h1 class="dashboard-title">CRM Dashboard</h1>
+        <p class="dashboard-subtitle">
+            Business overview • {{ today }}
+        </p>
+    </header>
+
+    <!-- CORE STATS -->
+    <section class="dashboard-section">
+        <div class="dashboard-cards">
+
+            <div class="dashboard-card">
+                <p>Total Appointments</p>
+                <h2>{{ total }}</h2>
+            </div>
+
+            <div class="dashboard-card">
+                <p>Today</p>
+                <h2>{{ today_appointments }}</h2>
+            </div>
+
+            <div class="dashboard-card">
+                <p>Pending</p>
+                <h2>{{ pending_count }}</h2>
+            </div>
+
+            <div class="dashboard-card">
+                <p>Confirmed</p>
+                <h2>{{ confirmed_count }}</h2>
+            </div>
+
+            <div class="dashboard-card">
+                <p>Completed</p>
+                <h2>{{ completed_count }}</h2>
+            </div>
+
+            <div class="dashboard-card">
+                <p>Clients</p>
+                <h2>{{ total_clients }}</h2>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- BUSINESS INTELLIGENCE -->
+    <section class="dashboard-section">
+        <h2 class="dashboard-section-title">Business Intelligence</h2>
+
+        <div class="dashboard-cards">
+
+            <div class="dashboard-card">
+                <p>Revenue</p>
+                <h2>${{ revenue }}</h2>
+            </div>
+
+            <div class="dashboard-card">
+                <p>Returning</p>
+                <h2>{{ returning_percentage }}%</h2>
+            </div>
+
+            <div class="dashboard-card">
+                <p>Top Service</p>
+                <h2>{{ top_service }}</h2>
+            </div>
+
+            <div class="dashboard-card">
+                <p>Services</p>
+                <h2>{{ services|length }}</h2>
+            </div>
+
+            <div class="dashboard-card">
+                <p>Staff</p>
+                <h2>{{ staff|length }}</h2>
+            </div>
+
+            <div class="dashboard-card">
+                <p>Follow Ups</p>
+                <h2>{{ reminders|length }}</h2>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ANALYTICS -->
+    <section class="dashboard-section">
+        <h2 class="dashboard-section-title">Analytics</h2>
+
+        <div class="chart-grid">
+            <div class="chart-card">
+                <canvas id="revenueChart"></canvas>
+            </div>
+
+            <div class="chart-card">
+                <canvas id="serviceChart"></canvas>
+            </div>
+        </div>
+    </section>
+
+    <!-- MAIN DATA -->
+    <section class="dashboard-grid">
+
+        <div>
+
+            <!-- APPOINTMENTS -->
+            <section class="dashboard-section">
+                <h2 class="dashboard-section-title">Appointments</h2>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Client</th>
+                            <th>Service</th>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Staff</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                        </thead>
+
+                        <tbody>
+                        {% for a in appointments %}
+                        <tr>
+                            <td>{{ a[15] or "Unknown" }}</td>
+                            <td>{{ a[16] or "Unknown" }}</td>
+                            <td>{{ a[6] }}</td>
+                            <td>{{ a[7] }} - {{ a[8] }}</td>
+                            <td>{{ a[17] or "Unassigned" }}</td>
+                            <td>
+                                <span class="status">
+                                    {{ a[18] or "Pending" }}
+                                </span>
+                            </td>
+                            <td>
+                                <button
+                                    class="btn confirm"
+                                    onclick="updateStatus('{{ a[1] }}','Confirmed')">
+                                    Confirm
+                                </button>
+
+                                <button
+                                    class="btn complete"
+                                    onclick="updateStatus('{{ a[1] }}','Completed')">
+                                    Done
+                                </button>
+                            </td>
+                        </tr>
+
+                        {% else %}
+                        <tr>
+                            <td colspan="7" class="empty">
+                                No appointments found.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- CLIENTS -->
+            <section class="dashboard-section">
+                <h2 class="dashboard-section-title">Clients</h2>
+
+                <input
+                    id="clientSearch"
+                    class="search"
+                    placeholder="Search client..."
+                    oninput="filterClients()"
+                >
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Phone</th>
+                            <th>Email</th>
+                            <th>Action</th>
+                        </tr>
+                        </thead>
+
+                        <tbody id="clientTable">
+                        {% for c in clients %}
+                        <tr
+                            class="client-row"
+                            data-search="{{ (c[3] ~ ' ' ~ (c[4] or '') ~ ' ' ~ (c[5] or ''))|lower }}"
+                            onclick="showClient(
+                                '{{ c[3]|e }}',
+                                '{{ (c[4] or '')|e }}',
+                                '{{ (c[5] or '')|e }}',
+                                '{{ c[1]|e }}'
+                            )"
+                        >
+                            <td>{{ c[3] }}</td>
+                            <td>{{ c[4] or '-' }}</td>
+                            <td>{{ c[5] or '-' }}</td>
+                            <td>
+                                <a
+                                    class="btn secondary"
+                                    href="/clients/edit/{{ c[1] }}"
+                                    onclick="event.stopPropagation()"
+                                >
+                                    Open
+                                </a>
+                            </td>
+                        </tr>
+
+                        {% else %}
+                        <tr>
+                            <td colspan="4" class="empty">
+                                No clients found.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+        </div>
+
+        <div>
+
+            <!-- CLIENT PROFILE -->
+            <section class="dashboard-section">
+                <h2 class="dashboard-section-title">Client Profile</h2>
+
+                <div id="profile" class="profile">
+                    Select a client from the list.
+                </div>
+            </section>
+
+            <!-- STAFF -->
+            <section class="dashboard-section">
+                <h2 class="dashboard-section-title">Staff</h2>
+
+                <div class="list">
+                    {% for s in staff %}
+                    <div class="list-item">
+                        <strong>{{ s[3] }}</strong>
+                        <span>
+                            {{ s[6] or 'Staff' }}
+                            •
+                            {{ s[10] or '--:--' }} - {{ s[11] or '--:--' }}
+                        </span>
+                    </div>
+                    {% else %}
+                    <div class="empty">No staff members found.</div>
+                    {% endfor %}
+                </div>
+
+                <br>
+
+                <a class="btn secondary" href="/staff">
+                    Manage Staff
+                </a>
+            </section>
+
+            <!-- SERVICES -->
+            <section class="dashboard-section">
+                <h2 class="dashboard-section-title">Services</h2>
+
+                <div class="list">
+                    {% for s in services %}
+                    <div class="list-item">
+                        <strong>{{ s[3] }}</strong>
+                        <span>
+                            ${{ s[4] or 0 }}
+                            •
+                            {{ s[5] or 0 }} minutes
+                        </span>
+                    </div>
+                    {% else %}
+                    <div class="empty">No services found.</div>
+                    {% endfor %}
+                </div>
+
+                <br>
+
+                <a class="btn secondary" href="/services">
+                    Manage Services
+                </a>
+            </section>
+
+            <!-- QUICK ACTIONS -->
+            <section class="dashboard-section">
+                <h2 class="dashboard-section-title">Quick Actions</h2>
+
+                <div class="quick-actions">
+                    <a class="btn confirm" href="/appointments">
+                        New Appointment
+                    </a>
+
+                    <a class="btn secondary" href="/clients/new">
+                        New Client
+                    </a>
+
+                    <a class="btn secondary" href="/services">
+                        Services
+                    </a>
+
+                    <a class="btn secondary" href="/staff">
+                        Staff
+                    </a>
+
+                    <a class="btn secondary" href="/ai">
+                        ✦ Ask Emma
+                    </a>
+                </div>
+            </section>
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+async function updateStatus(id, status) {
+    const f = new FormData();
+
+    f.append("appointment_id", id);
+    f.append("status", status);
+
+    try {
+        const r = await fetch("/appointments/status", {
+            method: "POST",
+            body: f
+        });
+
+        if (!r.ok) {
+            throw new Error("HTTP " + r.status);
+        }
+
+        location.reload();
+
+    } catch (e) {
+        console.error(e);
+        alert("Could not update appointment status.");
+    }
+}
+
+function filterClients() {
+    const input = document.getElementById("clientSearch");
+
+    if (!input) return;
+
+    const q = input.value.toLowerCase().trim();
+
+    document.querySelectorAll("#clientTable .client-row").forEach(function(row) {
+        row.style.display = row.dataset.search.includes(q) ? "" : "none";
+    });
+}
+
+function showClient(name, phone, email, id) {
+    const profile = document.getElementById("profile");
+
+    if (!profile) return;
+
+    profile.innerHTML =
+        "<strong>" + esc(name) + "</strong>" +
+        "<br><br>Client ID: " + esc(id) +
+        "<br>Phone: " + esc(phone || "-") +
+        "<br>Email: " + esc(email || "-") +
+        '<br><br><a class="btn secondary" href="/clients/edit/' +
+        encodeURIComponent(id) +
+        '">Open Full Profile</a>';
+}
+
+function esc(v) {
+    return String(v ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+}
+
+let rc = null;
+let sc = null;
+
+async function loadCharts() {
+
+    try {
+        const r = await fetch("/chart/revenue", {
+            cache: "no-store"
+        });
+
+        const d = await r.json();
+
+        const labels =
+            d.labels ||
+            d.data?.map(x => x[0]) ||
+            [];
+
+        const values =
+            d.values ||
+            d.data?.map(x => x[1]) ||
+            [];
+
+        const canvas = document.getElementById("revenueChart");
+
+        if (!canvas) return;
+
+        if (rc) rc.destroy();
+
+        rc = new Chart(canvas, {
+            type: "line",
+
+            data: {
+                labels,
+
+                datasets: [{
+                    label: "Revenue",
+                    data: values,
+                    borderColor: "#d9b26e",
+                    backgroundColor: "rgba(217,178,110,.15)",
+                    fill: true,
+                    tension: .4
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false
+            }
+        });
+
+    } catch (e) {
+        console.error("Revenue chart:", e);
+    }
+
+    try {
+        const r = await fetch("/chart/services", {
+            cache: "no-store"
+        });
+
+        const d = await r.json();
+
+        const labels =
+            d.labels ||
+            d.data?.map(x => x[0]) ||
+            [];
+
+        const values =
+            d.values ||
+            d.data?.map(x => x[1]) ||
+            [];
+
+        const canvas = document.getElementById("serviceChart");
+
+        if (!canvas) return;
+
+        if (sc) sc.destroy();
+
+        sc = new Chart(canvas, {
+            type: "doughnut",
+
+            data: {
+                labels,
+
+                datasets: [{
+                    data: values,
+                    backgroundColor: [
+                        "#d9b26e",
+                        "#2b8a3e",
+                        "#1864ab",
+                        "#c92a2a"
+                    ]
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: "65%"
+            }
+        });
+
+    } catch (e) {
+        console.error("Service chart:", e);
+    }
+}
+
+loadCharts();
+</script>
+{% endblock %}

@@ -1,0 +1,132 @@
+/* Emma V2 — minimal shell mobile rules
+   IMPORTANT: this file intentionally does NOT resize page cards, buttons,
+   dialogs, tables, or forms. Each page keeps its original mobile design.
+*/
+
+* { box-sizing: border-box; }
+
+@media (max-width: 900px) {
+    html, body { width: 100%; max-width: 100%; overflow-x: hidden; }
+
+    .app {
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        height: 100dvh !important;
+        overflow: hidden !important;
+    }
+
+    .workspace {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        height: 100dvh !important;
+        overflow: hidden !important;
+    }
+
+    .emma-page-content {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+    }
+
+    /* Never let a form control create viewport overflow. */
+    .emma-page-content input,
+    .emma-page-content select,
+    .emma-page-content textarea {
+        max-width: 100%;
+    }
+}
+
+@media (max-width: 600px) {
+    .emma-page-content {
+        padding: 12px !important;
+    }
+
+    /* Keep action controls compact rather than making every button full width. */
+    .cl-actions,
+    .svc-actions,
+    .stf-actions,
+    .actions {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .cl-small,
+    .svc-small,
+    .stf-small,
+    .small {
+        width: auto !important;
+        max-width: 100%;
+        flex: 0 1 auto !important;
+        white-space: nowrap;
+    }
+
+    /* Forms stay inside their parent cards. */
+    .field,
+    .svc-field,
+    .stf-field,
+    .finance-field {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .field input,
+    .field select,
+    .field textarea,
+    .svc-field input,
+    .svc-field textarea,
+    .stf-field input,
+    .finance-field input,
+    .finance-field select {
+        width: 100% !important;
+        min-width: 0 !important;
+    }
+
+    /* Appointment action controls: select uses available space, button stays compact. */
+    .actions select {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    .actions .small {
+        flex: 0 0 auto !important;
+    }
+
+    /* Tables scroll inside their own existing wrappers, never the page. */
+    .cl-table-wrap,
+    .tablewrap,
+    .svc-table-wrap,
+    .stf-table-wrap,
+    .finance-table-wrap {
+        max-width: 100%;
+        overflow-x: auto;
+        overflow-y: hidden;
+        -webkit-overflow-scrolling: touch;
+    }
+}
+
+@media (max-width: 420px) {
+    .emma-page-content {
+        padding: 10px !important;
+    }
+
+    .cl-panel,
+    .card,
+    .svc-card,
+    .stf-card,
+    .finance-card {
+        max-width: 100% !important;
+        min-width: 0 !important;
+    }
+
+    .cl-btn,
+    .svc-btn,
+    .stf-btn,
+    .btn,
+    .finance-submit {
+        max-width: 100%;
+    }
+}

@@ -1,0 +1,149 @@
+{% extends "layout/base.html" %}
+
+{% block title %}Staff | Emma{% endblock %}
+
+{% block extra_css %}
+<style>
+.stf-page{max-width:1400px;margin:0 auto}
+.stf-head{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-bottom:22px}
+.stf-title{margin:0;color:#d9b26e;font-size:clamp(30px,4vw,44px);font-weight:800}
+.stf-sub{margin:7px 0 0;color:#8e949a;font-size:14px}
+.stf-btn{min-height:42px;padding:10px 15px;border:1px solid rgba(255,255,255,.08);border-radius:10px;background:#242424;color:#eee;cursor:pointer;font-weight:600}
+.stf-btn.primary{background:#d9b26e;color:#111;border-color:#d9b26e}
+.stf-grid{display:grid;grid-template-columns:360px minmax(0,1fr);gap:20px}
+.stf-card{background:#151515;border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:19px;margin-bottom:20px}
+.stf-card h2{margin:0 0 17px;color:#eee;font-size:18px}
+.stf-form{display:grid;gap:13px}
+.stf-field label{display:block;color:#92979d;font-size:11px;margin-bottom:6px}
+.stf-field input{width:100%;padding:11px 12px;background:#202020;color:#fff;border:1px solid rgba(255,255,255,.09);border-radius:9px;outline:none;font:inherit}
+.stf-field input:focus{border-color:rgba(217,178,110,.65)}
+.stf-hint{font-size:11px;color:#666;margin-top:5px}
+.stf-search{width:100%;min-height:43px;padding:10px 12px;background:#202020;color:#fff;border:1px solid rgba(255,255,255,.09);border-radius:9px;outline:none;margin-bottom:14px}
+.stf-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.stf-table{width:100%;min-width:760px;border-collapse:collapse}
+.stf-table th{padding:11px 9px;text-align:left;color:#777e85;font-size:10px;text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid rgba(255,255,255,.08)}
+.stf-table td{padding:13px 9px;color:#ddd;border-bottom:1px solid rgba(255,255,255,.05);font-size:13px}
+.stf-name{font-weight:700;color:#fff}
+.stf-role{color:#a9afb5}
+.stf-time{white-space:nowrap}
+.stf-status{display:inline-flex;padding:5px 9px;border-radius:99px;background:rgba(16,163,127,.12);color:#65d6b3;font-size:10px}
+.stf-actions{display:flex;gap:7px;flex-wrap:wrap}
+.stf-small{min-height:34px;padding:7px 10px;border:1px solid rgba(255,255,255,.08);border-radius:8px;background:#242424;color:#ddd;cursor:pointer;font-size:11px}
+.stf-small.danger{color:#ff9696}
+.stf-empty{text-align:center;padding:40px;color:#777}
+@media(max-width:900px){.stf-grid{grid-template-columns:1fr}}
+@media(max-width:600px){.stf-head{flex-direction:column}.stf-card{padding:14px}}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="stf-page">
+
+<header class="stf-head">
+  <div>
+    <h1 class="stf-title">Staff</h1>
+    <p class="stf-sub">Manage your team, working hours and assigned services.</p>
+  </div>
+  <button class="stf-btn primary" onclick="document.getElementById('staffForm').scrollIntoView({behavior:'smooth'})">+ Add Staff</button>
+</header>
+
+<div class="stf-grid">
+
+<section class="stf-card" id="staffForm">
+  <h2>Add Team Member</h2>
+
+  <form class="stf-form" action="/staff/add" method="post">
+    <div class="stf-field">
+      <label>Full Name</label>
+      <input name="name" required placeholder="Sarah Ahmed">
+    </div>
+
+    <div class="stf-field">
+      <label>Role</label>
+      <input name="role" required placeholder="Senior Stylist">
+    </div>
+
+    <div class="stf-field">
+      <label>Services</label>
+      <input name="services" required placeholder="Hair Spa, Haircut, Facial">
+      <div class="stf-hint">Enter service names separated by commas.</div>
+    </div>
+
+    <div class="stf-field">
+      <label>Start Time</label>
+      <input type="time" name="start_time" required>
+    </div>
+
+    <div class="stf-field">
+      <label>End Time</label>
+      <input type="time" name="end_time" required>
+    </div>
+
+    <button class="stf-btn primary" type="submit">Create Staff Member</button>
+  </form>
+</section>
+
+<section class="stf-card">
+  <h2>Team Members</h2>
+
+  <input id="staffSearch" class="stf-search" placeholder="Search staff, role or service...">
+
+  <div class="stf-table-wrap">
+  <table class="stf-table">
+    <thead>
+      <tr>
+        <th>Staff</th>
+        <th>Role</th>
+        <th>Services</th>
+        <th>Working Hours</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+
+    <tbody>
+    {% for member in staff %}
+      <tr class="stf-row"
+          data-search="{{ (member['name'] ~ ' ' ~ (member['role'] or '') ~ ' ' ~ (member['services'] or ''))|lower }}">
+        <td>
+          <div class="stf-name">{{ member['name'] }}</div>
+          <small style="color:#666">{{ member['staff_id'] }}</small>
+        </td>
+        <td class="stf-role">{{ member['role'] }}</td>
+        <td>{{ member['services'] or '—' }}</td>
+        <td class="stf-time">{{ member['start_time'] }} – {{ member['end_time'] }}</td>
+        <td><span class="stf-status">Active</span></td>
+        <td>
+          <div class="stf-actions">
+            <form action="/staff/delete/{{ member['staff_id'] }}" method="post"
+                  onsubmit="return confirm('Deactivate this staff member?');">
+              <button class="stf-small danger" type="submit">Delete</button>
+            </form>
+          </div>
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="6"><div class="stf-empty">No staff members yet. Add your first team member.</div></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+
+</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const search=document.getElementById("staffSearch");
+if(search){
+ search.addEventListener("input",()=>{
+   const q=search.value.toLowerCase().trim();
+   document.querySelectorAll(".stf-row").forEach(row=>{
+     row.style.display=(!q || (row.dataset.search||"").includes(q))?"":"none";
+   });
+ });
+}
+</script>
+{% endblock %}

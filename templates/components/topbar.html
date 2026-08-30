@@ -1,0 +1,146 @@
+<header class="emma-topbar">
+
+    <button
+        type="button"
+        class="emma-mobile-menu"
+        data-mobile-menu
+        aria-label="Open navigation"
+    >
+        ☰
+    </button>
+
+    <div class="emma-topbar-title">
+        <span class="emma-topbar-kicker">EMMA V2</span>
+        <strong>{% block page_heading %}Business Workspace{% endblock %}</strong>
+    </div>
+
+    <div class="emma-topbar-actions">
+
+        <a href="/ai" class="emma-ai-link">
+            ✦ <span>AI Receptionist</span>
+        </a>
+
+        <div class="emma-user">
+            <span class="emma-user-avatar">B</span>
+            <span class="emma-user-name">Admin</span>
+        </div>
+
+    </div>
+</header>
+
+<style>
+.emma-topbar {
+    min-height: 72px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 28px;
+    border-bottom: 1px solid rgba(255,255,255,.05);
+    background: rgba(5,5,6,.72);
+    backdrop-filter: blur(18px);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.emma-mobile-menu {
+    display: none;
+    width: 42px;
+    height: 42px;
+    border: 1px solid rgba(212,175,55,.2);
+    border-radius: 11px;
+    background: rgba(255,255,255,.04);
+    color: #f2dec1;
+    cursor: pointer;
+}
+
+.emma-topbar-title {
+    min-width: 0;
+}
+
+.emma-topbar-kicker {
+    display: block;
+    color: #666;
+    font-size: 8px;
+    letter-spacing: 2px;
+    font-weight: 700;
+}
+
+.emma-topbar-title strong {
+    display: block;
+    color: #eee;
+    font-size: 17px;
+    margin-top: 3px;
+}
+
+.emma-topbar-actions {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.emma-ai-link {
+    text-decoration: none;
+    color: #e6c878;
+    border: 1px solid rgba(212,175,55,.18);
+    background: rgba(212,175,55,.07);
+    padding: 9px 13px;
+    border-radius: 10px;
+    font-size: 12px;
+}
+
+.emma-user {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #aaa;
+    font-size: 12px;
+}
+
+.emma-user-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    color: #111;
+    font-weight: 700;
+    background: linear-gradient(135deg,#f2dec1,#d4af37);
+}
+
+@media (max-width: 900px) {
+    .emma-topbar {
+        padding: 10px 14px;
+        min-height: 62px;
+    }
+
+    .emma-mobile-menu {
+        display: inline-grid;
+        place-items: center;
+        flex: 0 0 auto;
+    }
+
+    .emma-user-name {
+        display: none;
+    }
+
+    .emma-ai-link span {
+        display: none;
+    }
+}
+
+.emma-page-content {
+    min-width: 0;
+    min-height: calc(100dvh - 72px);
+    overflow: auto;
+    padding: 28px;
+}
+
+@media (max-width: 700px) {
+    .emma-page-content {
+        padding: 14px;
+        min-height: calc(100dvh - 62px);
+    }
+}
+</style>

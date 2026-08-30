@@ -1,0 +1,152 @@
+{% extends "layout/base.html" %}
+
+{% block title %}Services | Emma{% endblock %}
+
+{% block extra_css %}
+<style>
+.svc-page{max-width:1400px;margin:0 auto}
+.svc-head{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-bottom:22px}
+.svc-title{margin:0;color:#d9b26e;font-size:clamp(30px,4vw,44px);font-weight:800}
+.svc-sub{margin:7px 0 0;color:#8e949a;font-size:14px}
+.svc-btn{min-height:42px;padding:10px 15px;border:1px solid rgba(255,255,255,.08);border-radius:10px;background:#242424;color:#eee;cursor:pointer;font-weight:600}
+.svc-btn.primary{background:#d9b26e;color:#111;border-color:#d9b26e}
+.svc-grid{display:grid;grid-template-columns:360px minmax(0,1fr);gap:20px}
+.svc-card{background:#151515;border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:19px;margin-bottom:20px}
+.svc-card h2{margin:0 0 17px;color:#eee;font-size:18px}
+.svc-form{display:grid;gap:13px}
+.svc-field label{display:block;color:#92979d;font-size:11px;margin-bottom:6px}
+.svc-field input,.svc-field textarea{width:100%;padding:11px 12px;background:#202020;color:#fff;border:1px solid rgba(255,255,255,.09);border-radius:9px;outline:none;font:inherit}
+.svc-field textarea{min-height:95px;resize:vertical}
+.svc-field input:focus,.svc-field textarea:focus{border-color:rgba(217,178,110,.65)}
+.svc-search{width:100%;min-height:43px;padding:10px 12px;background:#202020;color:#fff;border:1px solid rgba(255,255,255,.09);border-radius:9px;outline:none;margin-bottom:14px}
+.svc-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.svc-table{width:100%;min-width:720px;border-collapse:collapse}
+.svc-table th{padding:11px 9px;text-align:left;color:#777e85;font-size:10px;text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid rgba(255,255,255,.08)}
+.svc-table td{padding:13px 9px;color:#ddd;border-bottom:1px solid rgba(255,255,255,.05);font-size:13px}
+.svc-name{font-weight:700;color:#fff}
+.svc-price{color:#d9b26e;font-weight:700}
+.svc-status{display:inline-flex;padding:5px 9px;border-radius:99px;background:rgba(16,163,127,.12);color:#65d6b3;font-size:10px}
+.svc-actions{display:flex;gap:7px;flex-wrap:wrap}
+.svc-small{min-height:34px;padding:7px 10px;border:1px solid rgba(255,255,255,.08);border-radius:8px;background:#242424;color:#ddd;text-decoration:none;cursor:pointer;font-size:11px}
+.svc-small.danger{color:#ff9696}
+.svc-empty{text-align:center;padding:40px;color:#777}
+@media(max-width:900px){.svc-grid{grid-template-columns:1fr}}
+@media(max-width:600px){.svc-head{flex-direction:column}.svc-card{padding:14px}}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="svc-page">
+
+<header class="svc-head">
+  <div>
+    <h1 class="svc-title">Services</h1>
+    <p class="svc-sub">Manage your treatments, pricing and service duration.</p>
+  </div>
+  <button class="svc-btn primary" onclick="document.getElementById('serviceForm').scrollIntoView({behavior:'smooth'})">+ New Service</button>
+</header>
+
+<div class="svc-grid">
+
+<section class="svc-card" id="serviceForm">
+  <h2>{% if editing %}Edit Service{% else %}Create Service{% endif %}</h2>
+
+  <form class="svc-form"
+        action="{% if editing %}/services/update/{{ service['service_id'] }}{% else %}/services/add{% endif %}"
+        method="post">
+
+    <div class="svc-field">
+      <label>Service Name</label>
+      <input name="name" required value="{{ service['name'] if editing else '' }}" placeholder="Hair Spa">
+    </div>
+
+    <div class="svc-field">
+      <label>Price (₹)</label>
+      <input type="number" name="price" min="0" step="0.01" required value="{{ service['price'] if editing else '' }}" placeholder="1500">
+    </div>
+
+    <div class="svc-field">
+      <label>Duration (minutes)</label>
+      <input type="number" name="duration" min="5" required value="{{ service['duration'] if editing else '' }}" placeholder="60">
+    </div>
+
+    <div class="svc-field">
+      <label>Description</label>
+      <textarea name="description" placeholder="Describe the treatment...">{{ service['description'] if editing else '' }}</textarea>
+    </div>
+
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="svc-btn primary" type="submit">
+        {% if editing %}Save Changes{% else %}Create Service{% endif %}
+      </button>
+      {% if editing %}
+      <a class="svc-btn" href="/services" style="text-decoration:none">Cancel</a>
+      {% endif %}
+    </div>
+  </form>
+</section>
+
+<section class="svc-card">
+  <h2>Available Services</h2>
+
+  <input id="serviceSearch" class="svc-search" placeholder="Search service, price or description...">
+
+  <div class="svc-table-wrap">
+  <table class="svc-table">
+    <thead>
+      <tr>
+        <th>Service</th>
+        <th>Price</th>
+        <th>Duration</th>
+        <th>Description</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+
+    <tbody>
+    {% for service in services %}
+      <tr class="svc-row" data-search="{{ (service['name'] ~ ' ' ~ (service['description'] or '') ~ ' ' ~ service['price'])|lower }}">
+        <td>
+          <div class="svc-name">{{ service['name'] }}</div>
+          <small style="color:#666">{{ service['service_id'] }}</small>
+        </td>
+        <td class="svc-price">₹{{ "%.2f"|format(service['price'] or 0) }}</td>
+        <td>{{ service['duration'] }} min</td>
+        <td>{{ service['description'] or '—' }}</td>
+        <td><span class="svc-status">Active</span></td>
+        <td>
+          <div class="svc-actions">
+            <a class="svc-small" href="/services/edit/{{ service['service_id'] }}">Edit</a>
+            <form action="/services/delete/{{ service['service_id'] }}" method="post"
+                  onsubmit="return confirm('Deactivate this service?');">
+              <button class="svc-small danger" type="submit">Delete</button>
+            </form>
+          </div>
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="6"><div class="svc-empty">No services yet. Create your first service.</div></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+
+</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const search=document.getElementById("serviceSearch");
+if(search){
+ search.addEventListener("input",()=>{
+   const q=search.value.toLowerCase().trim();
+   document.querySelectorAll(".svc-row").forEach(row=>{
+     row.style.display=(!q || (row.dataset.search||"").includes(q))?"":"none";
+   });
+ });
+}
+</script>
+{% endblock %}

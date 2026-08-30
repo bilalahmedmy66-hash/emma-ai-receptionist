@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emma — AI Receptionist</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-base: #030303;
+            --bg-glass: rgba(20, 20, 20, 0.4);
+            --gold-light: #f2dec1;
+            --gold-primary: #d4af37;
+            --gold-gradient: linear-gradient(135deg, #f2dec1 0%, #d4af37 50%, #aa7c11 100%);
+            --text-main: #f9fafb;
+            --text-muted: #9ca3af;
+            --border-glass: rgba(212, 175, 55, 0.15);
+            --border-highlight: rgba(212, 175, 55, 0.4);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-base);
+            height: 100vh;
+            overflow: hidden;
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            position: relative;
+        }
+
+        body::before, body::after {
+            content: '';
+            position: absolute;
+            width: 60vw;
+            height: 60vw;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.05) 0%, transparent 70%);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        body::before {
+            top: -30%;
+            left: -20%;
+        }
+
+        body::after {
+            bottom: -30%;
+            right: -20%;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1500px;
+            height: 100vh;
+            display: grid;
+            grid-template-columns: 280px 1fr 300px;
+            gap: 40px;
+            padding: 40px;
+        }
+
+        h1, h2, h3, .logo {
+            font-family: 'Playfair Display', serif;
+        }
+
+        .left {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .logo-container {
+            margin-bottom: 24px;
+        }
+
+        .logo {
+            font-size: 52px;
+            font-weight: 700;
+            line-height: 0.9;
+            background: var(--gold-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -1px;
+            text-transform: uppercase;
+        }
+
+        .tag {
+            font-size: 11px;
+            font-weight: 500;
+            margin-top: 16px;
+            color: var(--gold-light);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            opacity: 0.8;
+        }
+
+        .card {
+            background: var(--bg-glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border-glass);
+            padding: 24px;
+            border-radius: 16px;
+            transition: all 0.4s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            border-color: var(--border-highlight);
+            transform: translateY(-4px);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.5), 0 0 20px rgba(212,175,55,0.1);
+        }
+
+        .card h2 {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--gold-light);
+            font-style: italic;
+        }
+
+        .card p {
+            font-size: 13px;
+            color: var(--text-muted);
+            font-weight: 300;
+            line-height: 1.5;
+        }
+
+        .middle {
+            display: flex;
+            flex-direction: column;
+            height: calc(100vh - 80px);
+            background: linear-gradient(180deg, rgba(20,20,20,0.6) 0%, rgba(10,10,10,0.8) 100%);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid var(--border-glass);
+            border-radius: 32px;
+            padding: 32px 40px;
+            box-shadow: 0 24px 48px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.05);
+            position: relative;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .title {
+            font-size: 26px;
+            font-weight: 600;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .title span {
+            color: var(--gold-primary);
+            font-size: 18px;
+        }
+
+        .online {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(0,0,0,0.3);
+            padding: 8px 18px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-muted);
+            border: 1px solid rgba(255,255,255,0.05);
+            letter-spacing: 0.5px;
+        }
+
+        .indicator {
+            width: 6px;
+            height: 6px;
+            background: #10b981;
+            border-radius: 50%;
+            box-shadow: 0 0 12px #10b981;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(16,185,129,0.4); }
+            70% { box-shadow: 0 0 0 6px rgba(16,185,129,0); }
+            100% { box-shadow: 0 0 0 0 rgba(16,185,129,0); }
+        }
+
+        .chat-box {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+            padding-right: 16px;
+            scroll-behavior: smooth;
+        }
+
+        .bot, .user {
+            max-width: 65%;
+            padding: 18px 24px;
+            font-size: 14.5px;
+            line-height: 1.6;
+            animation: slideUp 0.4s ease;
+            position: relative;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .bot {
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.04);
+            border-radius: 4px 24px 24px 24px;
+            color: var(--text-main);
+            font-weight: 300;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .user {
+            margin-left: auto;
+            background: var(--gold-gradient);
+            color: #111;
+            font-weight: 500;
+            border-radius: 24px 4px 24px 24px;
+            box-shadow: 0 8px 25px rgba(212,175,55,0.2);
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .input-wrapper {
+            margin-top: 32px;
+            display: flex;
+            align-items: center;
+            background: rgba(0,0,0,0.6);
+            border: 1px solid var(--border-glass);
+            border-radius: 50px;
+            padding: 10px 10px 10px 28px;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .input-wrapper:focus-within {
+            border-color: var(--gold-primary);
+            background: rgba(0,0,0,0.8);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.7), 0 0 0 1px var(--gold-primary);
+        }
+
+        .input-wrapper input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            font-size: 15px;
+            color: var(--text-main);
+            font-weight: 300;
+            letter-spacing: 0.3px;
+        }
+
+        .input-wrapper input::placeholder {
+            color: #555;
+            font-style: italic;
+        }
+
+        .action-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 48px;
+            height: 48px;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: transparent;
+        }
+
+        .mic-btn {
+            color: var(--text-muted);
+        }
+
+        .mic-btn:hover {
+            color: var(--gold-primary);
+            background: rgba(255,255,255,0.05);
+        }
+
+        .send-btn {
+            background: var(--gold-gradient);
+            color: #111;
+            margin-left: 12px;
+        }
+
+        .send-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(212,175,55,0.4);
+        }
+
+        .action-btn svg {
+            width: 20px;
+            height: 20px;
+            fill: currentColor;
+        }
+
+        .right {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .side-btn {
+            background: var(--bg-glass);
+            backdrop-filter: blur(10px);
+            padding: 22px 24px;
+            border-radius: 16px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-main);
+            border: 1px solid var(--border-glass);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            letter-spacing: 0.5px;
+        }
+
+        .side-btn:hover {
+            border-color: var(--border-highlight);
+            background: rgba(255,255,255,0.03);
+            transform: translateX(-4px);
+        }
+
+        .why {
+            background: linear-gradient(135deg, rgba(20,20,20,0.4) 0%, rgba(10,10,10,0.6) 100%);
+            border: 1px solid rgba(255,255,255,0.03);
+            padding: 32px;
+            border-radius: 24px;
+            margin-top: 16px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .why::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 2px;
+            height: 100%;
+            background: var(--gold-gradient);
+        }
+
+        .why h2 {
+            font-size: 18px;
+            letter-spacing: 1px;
+            margin-bottom: 24px;
+            color: var(--gold-light);
+            font-style: italic;
+        }
+
+        .why ul {
+            list-style: none;
+        }
+
+        .why li {
+            margin: 16px 0;
+            font-size: 13.5px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            font-weight: 300;
+        }
+
+        .why li::before {
+            content: "";
+            display: block;
+            width: 4px;
+            height: 4px;
+            background: var(--gold-primary);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--gold-primary);
+        }
+
+
+        .new-chat-btn {
+            border: 1px solid var(--border-glass);
+            background: rgba(0,0,0,0.35);
+            color: var(--text-muted);
+            padding: 9px 14px;
+            border-radius: 20px;
+            cursor: pointer;
+            font: 500 12px 'Inter', sans-serif;
+            transition: all 0.25s ease;
+        }
+
+        .new-chat-btn:hover {
+            color: var(--gold-light);
+            border-color: var(--border-highlight);
+            background: rgba(212,175,55,0.08);
+        }
+
+        .new-chat-btn:disabled {
+            opacity: 0.5;
+            cursor: wait;
+        }
+
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+        }
+
+        @media (max-width: 1150px) {
+            .container {
+                grid-template-columns: 220px 1fr;
+                gap: 20px;
+                padding: 20px;
+            }
+
+            .right {
+                display: none;
+            }
+        }
+
+        @media (max-width: 760px) {
+            body {
+                overflow: auto;
+            }
+
+            .container {
+                display: block;
+                height: auto;
+                min-height: 100vh;
+                padding: 12px;
+            }
+
+            .left {
+                display: none;
+            }
+
+            .middle {
+                height: calc(100vh - 24px);
+                min-height: 620px;
+                padding: 20px;
+                border-radius: 22px;
+            }
+
+            .bot, .user {
+                max-width: 85%;
+            }
+
+            .title {
+                font-size: 21px;
+            }
+
+            .new-chat-btn {
+                padding: 8px 10px;
+                font-size: 11px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <div class="left">
+        <div class="logo-container">
+            <div class="logo">EMMA<br>RECEPTIONIST</div>
+            <div class="tag">24/7 AI CUSTOMER SERVICE</div>
+        </div>
+
+        <div class="card">
+            <h2>Ask Emma</h2>
+            <p>Get answers about services, pricing, hours, and booking — just like speaking with a receptionist.</p>
+        </div>
+
+        <div class="card" onclick="sendQuick('I want to book an appointment')">
+            <h2>Book an Appointment</h2>
+            <p>Emma can collect your details, check available times, and create your appointment.</p>
+        </div>
+
+        <div class="card">
+            <h2>Always Available</h2>
+            <p>Customers can ask questions and request bookings even when your team is offline.</p>
+        </div>
+    </div>
+
+    <div class="middle">
+        <div class="header">
+            <h1 class="title">Emma <span>✦</span> AI Receptionist</h1>
+
+            <div style="display:flex;align-items:center;gap:10px;">
+                <button
+                    id="newChatBtn"
+                    class="new-chat-btn"
+                    onclick="newChat()"
+                    title="Start a new conversation"
+                >＋ New Chat</button>
+
+                <div class="online">
+                    <div class="indicator"></div>
+                    <span id="statusText">Checking...</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="chat-box" class="chat-box">
+            <div class="bot">
+                Hi! I'm Emma, your AI receptionist. I can answer questions about our services and help you book an appointment. How can I help you today?
+            </div>
+        </div>
+
+        <div class="input-wrapper">
+            <input
+                id="msg"
+                autocomplete="off"
+                placeholder="Ask about services or book an appointment..."
+                onkeydown="if(event.key==='Enter') sendMsg()"
+            >
+
+            <button class="action-btn mic-btn" onclick="startVoice()" title="Use Voice">
+                <svg viewBox="0 0 24 24">
+                    <path d="M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/>
+                </svg>
+            </button>
+
+            <button class="action-btn send-btn" onclick="sendMsg()" title="Send Message">
+                <svg viewBox="0 0 24 24">
+                    <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <div class="right">
+        <div class="side-btn" onclick="document.getElementById('msg').focus()">
+            💬 Ask Emma
+            <span>→</span>
+        </div>
+
+        <div class="side-btn" onclick="sendQuick('What services do you offer?')">
+            ✦ Services
+            <span>→</span>
+        </div>
+
+        <div class="side-btn" onclick="sendQuick('Who is on your team?')">
+            👥 Our Team
+            <span>→</span>
+        </div>
+
+        <div class="why">
+            <h2>Emma Capabilities</h2>
+            <ul>
+                <li>24/7 customer questions</li>
+                <li>Service & pricing information</li>
+                <li>Live appointment availability</li>
+                <li>Specific staff preference</li>
+                <li>Automatic appointment booking</li>
+            </ul>
+        </div>
+
+        <div class="why" style="margin-top:0;">
+            <h2>Our Team · {{ staff|length }}</h2>
+            <ul>
+                {% for member in staff or [] %}
+                <li>{{ member.name }}{% if member.role %} · {{ member.role }}{% endif %}</li>
+                {% else %}
+                <li>Our team is being configured.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+
+</div>
+
+<script>
+const chatBox = document.getElementById("chat-box");
+const input = document.getElementById("msg");
+const statusText = document.getElementById("statusText");
+
+let recognition = null;
+
+if ("SpeechRecognition" in window || "webkitSpeechRecognition" in window) {
+    const SpeechRecognition =
+        window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    recognition = new SpeechRecognition();
+    recognition.lang = "en-US";
+    recognition.interimResults = false;
+    recognition.continuous = false;
+
+    recognition.onresult = (event) => {
+        const text = event.results[0][0].transcript;
+        input.value = text;
+        sendMsg();
+    };
+
+    recognition.onerror = () => {
+        addMessage("I couldn't access the microphone. You can type your message instead.", "bot");
+    };
+}
+
+function startVoice() {
+    if (!recognition) {
+        addMessage("Voice input isn't supported by this browser. Please type your message.", "bot");
+        return;
+    }
+
+    try {
+        recognition.start();
+    } catch (error) {
+        console.log("Voice start:", error);
+    }
+}
+
+function addMessage(text, type) {
+    const div = document.createElement("div");
+    div.className = type;
+    div.textContent = text;
+
+    chatBox.appendChild(div);
+    chatBox.scrollTop = chatBox.scrollHeight;
+
+    return div;
+}
+
+let sending = false;
+
+function sendQuick(text) { input.value = text; sendMsg(); }
+
+async function sendMsg() {
+    if (sending) return;
+
+    const msg = input.value.trim();
+
+    if (!msg) return;
+
+    addMessage(msg, "user");
+    input.value = "";
+
+    const thinking = addMessage("✨ Emma is thinking...", "bot");
+    sending = true;
+
+    try {
+        const res = await fetch("/chat?_=" + Date.now(), {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            credentials: "same-origin",
+            body: JSON.stringify({
+                message: msg
+            })
+        });
+
+        let data = {};
+
+        try {
+            data = await res.json();
+        } catch (_) {
+            data = {};
+        }
+
+        thinking.remove();
+
+        if (!res.ok) {
+            addMessage(
+                data.detail ||
+                data.reply ||
+                "Emma couldn't process that request right now.",
+                "bot"
+            );
+            return;
+        }
+
+        addMessage(
+            data.reply ||
+            "I'm here. How can I help?",
+            "bot"
+        );
+
+    } catch (error) {
+        console.error("CHAT ERROR:", error);
+        thinking.remove();
+
+        addMessage(
+            "I couldn't connect to Emma right now. Please make sure the server is running and try again.",
+            "bot"
+        );
+    } finally {
+        // Always unlock the send button/state after the request finishes.
+        // Without this, the first message sets sending=true permanently,
+        // so every second message is silently ignored.
+        sending = false;
+    }
+}
+
+
+async function newChat() {
+    const button = document.getElementById("newChatBtn");
+
+    if (button) {
+        button.disabled = true;
+        button.textContent = "Starting...";
+    }
+
+    try {
+        const response = await fetch("/chat/reset", {
+            method: "POST",
+            credentials: "same-origin",
+            cache: "no-store"
+        });
+
+        if (!response.ok) {
+            throw new Error("Reset failed");
+        }
+
+        // Clear only the visual conversation. The server session has
+        // already been cleared by /chat/reset.
+        chatBox.innerHTML = "";
+
+        addMessage(
+            "Hi again! I'm Emma, your AI receptionist. What can I help you with?",
+            "bot"
+        );
+
+        input.value = "";
+        input.focus();
+
+    } catch (error) {
+        console.error("NEW CHAT ERROR:", error);
+
+        addMessage(
+            "I couldn't start a new conversation. Please try again.",
+            "bot"
+        );
+
+    } finally {
+        if (button) {
+            button.disabled = false;
+            button.textContent = "＋ New Chat";
+        }
+    }
+}
+
+async function checkAI() {
+    try {
+        const response = await fetch("/chat/health", {
+            credentials: "same-origin",
+            cache: "no-store"
+        });
+
+        const data = await response.json();
+
+        if (response.ok && data.ok) {
+            statusText.textContent = "Available";
+        } else {
+            statusText.textContent = "Unavailable";
+        }
+
+    } catch (error) {
+        statusText.textContent = "Offline";
+    }
+}
+
+checkAI();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,45 @@
+{% extends "layout/base.html" %}
+{% block title %}Emma — Analytics{% endblock %}
+{% block extra_css %}
+<style>
+.analytics-page{max-width:1500px;margin:0 auto;padding-bottom:30px}.analytics-hero{display:flex;justify-content:space-between;gap:20px;align-items:flex-end;margin-bottom:24px}.analytics-kicker{color:#d4af37;font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:800}.analytics-title{margin:6px 0 0;color:#f3e5c8;font-size:clamp(30px,4vw,46px);font-weight:800}.analytics-sub{margin:8px 0 0;color:#8f8f8f}.health{padding:12px 16px;border:1px solid rgba(212,175,55,.2);border-radius:14px;background:#151515;color:#d4af37;font-weight:700}.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.kpi{padding:20px;border:1px solid rgba(255,255,255,.08);border-radius:18px;background:#171717;min-width:0}.kpi-label{color:#888;font-size:12px}.kpi-value{margin-top:8px;color:#f0d79d;font-size:28px;font-weight:800;overflow-wrap:anywhere}.kpi-note{margin-top:5px;color:#666;font-size:11px}.analytics-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(280px,1fr);gap:18px;margin-top:18px}.panel{background:#151515;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:20px;min-width:0}.panel h2{margin:0 0 16px;color:#d9b26e;font-size:17px}.chart-box{height:300px;position:relative}.health-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.metric{padding:14px;border-radius:13px;background:#1d1d1d}.metric span{display:block;color:#777;font-size:11px}.metric strong{display:block;margin-top:5px;color:#eee;font-size:20px}.bar-row{margin:12px 0}.bar-head{display:flex;justify-content:space-between;color:#aaa;font-size:12px;margin-bottom:6px}.bar{height:8px;background:#282828;border-radius:20px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#a67c2f,#e5c67a);border-radius:20px}.insight{margin-top:18px;padding:16px;border-radius:14px;background:linear-gradient(135deg,rgba(212,175,55,.1),rgba(255,255,255,.02));border:1px solid rgba(212,175,55,.12);color:#bbb;font-size:13px;line-height:1.6}.refresh{border:1px solid rgba(212,175,55,.25);background:#171717;color:#d9b26e;border-radius:10px;padding:9px 13px;cursor:pointer}.loading{color:#777}@media(max-width:1000px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.analytics-grid{grid-template-columns:1fr}}@media(max-width:600px){.analytics-page{padding-bottom:20px}.analytics-hero{align-items:flex-start;flex-direction:column}.kpis{grid-template-columns:1fr 1fr;gap:9px}.kpi{padding:15px}.kpi-value{font-size:23px}.panel{padding:15px}.chart-box{height:250px}.health-grid{grid-template-columns:1fr 1fr}.refresh{width:100%}}
+</style>
+{% endblock %}
+{% block content %}
+<div class="analytics-page">
+<header class="analytics-hero"><div><div class="analytics-kicker">Business Intelligence</div><h1 class="analytics-title">Analytics</h1><p class="analytics-sub">A clear view of your business performance.</p></div><div><button class="refresh" onclick="loadAnalytics()">↻ Refresh data</button></div></header>
+<div class="kpis">
+<div class="kpi"><div class="kpi-label">Revenue</div><div class="kpi-value" id="revenue">—</div><div class="kpi-note">Completed appointments</div></div>
+<div class="kpi"><div class="kpi-label">Appointments</div><div class="kpi-value" id="appointments">—</div><div class="kpi-note" id="todayNote">Today: —</div></div>
+<div class="kpi"><div class="kpi-label">Clients</div><div class="kpi-value" id="clients">—</div><div class="kpi-note">Returning: <span id="returning">—</span></div></div>
+<div class="kpi"><div class="kpi-label">Average Booking</div><div class="kpi-value" id="average">—</div><div class="kpi-note">Per completed appointment</div></div>
+</div>
+<div class="analytics-grid">
+<section class="panel"><h2>Revenue Trend</h2><div class="chart-box"><canvas id="revenueChart"></canvas></div></section>
+<section class="panel"><h2>Business Health</h2><div class="health" id="health">Loading…</div><div class="health-grid" style="margin-top:14px"><div class="metric"><span>Completion</span><strong id="completion">—</strong></div><div class="metric"><span>Cancellation</span><strong id="cancellation">—</strong></div><div class="metric"><span>Confirmed</span><strong id="confirmed">—</strong></div><div class="metric"><span>Pending</span><strong id="pending">—</strong></div></div><div class="insight" id="insight">Loading business insights…</div></section>
+</div>
+<div class="analytics-grid">
+<section class="panel"><h2>Service Performance</h2><div id="services"></div></section>
+<section class="panel"><h2>Appointment Activity</h2><div class="chart-box"><canvas id="appointmentsChart"></canvas></div></section>
+</div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+let revenueChart=null, appointmentsChart=null;
+const money=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2}).format(Number(n||0));
+async function loadAnalytics(){
+ try{
+  const r=await fetch('/api/analytics',{cache:'no-store'}); if(!r.ok) throw new Error('Analytics request failed'); const d=await r.json();
+  document.getElementById('revenue').textContent=money(d.revenue); document.getElementById('appointments').textContent=d.appointments??0; document.getElementById('clients').textContent=d.clients??0; document.getElementById('returning').textContent=(d.returning??0)+'%'; document.getElementById('average').textContent=money(d.average_booking); document.getElementById('todayNote').textContent='Today: '+(d.today??0); document.getElementById('health').textContent=d.business_health||'—'; document.getElementById('completion').textContent=(d.completion_rate??0)+'%'; document.getElementById('cancellation').textContent=(d.cancellation_rate??0)+'%'; document.getElementById('confirmed').textContent=d.confirmed??0; document.getElementById('pending').textContent=d.pending??0;
+  const total=d.appointments||1, top=d.top||'None'; document.getElementById('insight').textContent=`Top service: ${top} (${d.top_service_count||0} appointments). ${d.cancelled||0} cancelled out of ${d.appointments||0}. ${d.completed||0} completed, generating ${money(d.revenue)} revenue.`;
+  const sb=d.service_breakdown||[], max=Math.max(...sb.map(x=>x.appointments),1); document.getElementById('services').innerHTML=sb.length?sb.map(x=>`<div class="bar-row"><div class="bar-head"><span>${escapeHtml(x.service)}</span><strong>${x.appointments}</strong></div><div class="bar"><i style="width:${(x.appointments/max)*100}%"></i></div></div>`).join(''):'<div class="loading">No service data yet.</div>';
+  const rev=await (await fetch('/chart/revenue',{cache:'no-store'})).json(); if(revenueChart) revenueChart.destroy(); revenueChart=new Chart(document.getElementById('revenueChart'),{type:'line',data:{labels:rev.labels||[],datasets:[{data:rev.values||[],borderColor:'#d9b26e',backgroundColor:'rgba(217,178,110,.12)',fill:true,tension:.35}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#777'},grid:{display:false}},y:{ticks:{color:'#777'},grid:{color:'rgba(255,255,255,.05)'}}}}});
+  const act=d.daily_appointments||{labels:[],values:[]}; if(appointmentsChart) appointmentsChart.destroy(); appointmentsChart=new Chart(document.getElementById('appointmentsChart'),{type:'bar',data:{labels:act.labels,datasets:[{data:act.values,backgroundColor:'#d4af37',borderRadius:7}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#777'},grid:{display:false}},y:{ticks:{color:'#777'},grid:{color:'rgba(255,255,255,.05)'}}}}});
+ }catch(e){console.error(e); document.getElementById('health').textContent='Unable to load'; document.getElementById('insight').textContent='Analytics data could not be loaded. Check the server and refresh.';}
+}
+function escapeHtml(v){return String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#039;')}
+document.addEventListener('DOMContentLoaded',loadAnalytics);
+</script>
+{% endblock %}

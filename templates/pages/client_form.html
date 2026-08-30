@@ -1,0 +1,215 @@
+{% extends "layout/base.html" %}
+
+{% block title %}{% if editing %}Edit Client{% else %}Add Client{% endif %} | Emma{% endblock %}
+
+{% block extra_css %}
+<style>
+.client-form-page {
+    max-width:850px;
+    margin:0 auto;
+}
+
+.client-form-card {
+    padding:24px;
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:17px;
+    background:#151515;
+}
+
+.client-form-title {
+    margin:0;
+    color:#d9b26e;
+    font-size:clamp(28px,4vw,40px);
+    font-weight:800;
+}
+
+.client-form-subtitle {
+    margin:7px 0 24px;
+    color:#888f95;
+    font-size:14px;
+}
+
+.client-form {
+    display:grid;
+    gap:17px;
+}
+
+.client-form-grid {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:15px;
+}
+
+.client-field label {
+    display:block;
+    margin-bottom:7px;
+    color:#9aa0a6;
+    font-size:12px;
+}
+
+.client-field input,
+.client-field textarea {
+    width:100%;
+    padding:12px 13px;
+    border:1px solid rgba(255,255,255,.09);
+    border-radius:10px;
+    background:#202020;
+    color:#fff;
+    outline:none;
+    font:inherit;
+}
+
+.client-field textarea {
+    resize:vertical;
+    min-height:105px;
+}
+
+.client-field input:focus,
+.client-field textarea:focus {
+    border-color:rgba(217,178,110,.65);
+}
+
+.client-form-actions {
+    display:flex;
+    gap:10px;
+    justify-content:flex-end;
+    flex-wrap:wrap;
+    padding-top:5px;
+}
+
+.client-form-btn {
+    min-height:44px;
+    padding:10px 16px;
+    border-radius:10px;
+    border:1px solid rgba(255,255,255,.09);
+    background:#242424;
+    color:#eee;
+    text-decoration:none;
+    cursor:pointer;
+    font-weight:600;
+}
+
+.client-form-btn.primary {
+    background:#d9b26e;
+    border-color:#d9b26e;
+    color:#111;
+}
+
+@media (max-width:650px) {
+    .client-form-card {
+        padding:16px;
+    }
+
+    .client-form-grid {
+        grid-template-columns:1fr;
+    }
+
+    .client-form-actions {
+        display:grid;
+        grid-template-columns:1fr;
+    }
+
+    .client-form-btn {
+        width:100%;
+        text-align:center;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="client-form-page">
+
+    <section class="client-form-card">
+
+        <h1 class="client-form-title">
+            {% if editing %}Edit Client{% else %}Add Client{% endif %}
+        </h1>
+
+        <p class="client-form-subtitle">
+            {% if editing %}
+                Update this client's information.
+            {% else %}
+                Create a new client in Emma CRM.
+            {% endif %}
+        </p>
+
+        <form
+            class="client-form"
+            action="{% if editing %}/clients/update/{{ client.client_id }}{% else %}/clients/add{% endif %}"
+            method="post"
+        >
+
+            <div class="client-form-grid">
+
+                <div class="client-field">
+                    <label for="full_name">Full Name</label>
+                    <input
+                        id="full_name"
+                        type="text"
+                        name="full_name"
+                        value="{{ client.full_name if client else '' }}"
+                        required
+                        autocomplete="name"
+                    >
+                </div>
+
+                <div class="client-field">
+                    <label for="phone">Phone</label>
+                    <input
+                        id="phone"
+                        type="tel"
+                        name="phone"
+                        value="{{ client.phone if client else '' }}"
+                        autocomplete="tel"
+                    >
+                </div>
+
+            </div>
+
+            <div class="client-field">
+                <label for="email">Email</label>
+                <input
+                    id="email"
+                    type="email"
+                    name="email"
+                    value="{{ client.email if client else '' }}"
+                    autocomplete="email"
+                >
+            </div>
+
+            <div class="client-field">
+                <label for="address">Address</label>
+                <textarea
+                    id="address"
+                    name="address"
+                >{{ client.address if client else '' }}</textarea>
+            </div>
+
+            <div class="client-field">
+                <label for="notes">Notes</label>
+                <textarea
+                    id="notes"
+                    name="notes"
+                    placeholder="Preferences, important details, follow-up notes..."
+                >{{ client.notes if client else '' }}</textarea>
+            </div>
+
+            <div class="client-form-actions">
+
+                <a href="/clients" class="client-form-btn">
+                    Cancel
+                </a>
+
+                <button type="submit" class="client-form-btn primary">
+                    {% if editing %}Save Changes{% else %}Create Client{% endif %}
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</div>
+{% endblock %}

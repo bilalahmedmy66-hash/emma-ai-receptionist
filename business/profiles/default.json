@@ -1,0 +1,15 @@
+{
+    "name": "Emma Demo",
+    "industry": "general",
+    "services": [],
+    "ai": {
+        "model": "gemini-2.5-flash",
+        "personality": "You are Emma, a professional AI receptionist. Be friendly, natural, intelligent and helpful."
+    },
+    "booking": {
+        "enabled": true
+    },
+    "branding": {
+        "theme": "default"
+    }
+}

@@ -1,0 +1,33 @@
+{% macro card(title="", subtitle="") %}
+
+<div class="rounded-2xl border border-slate-800 bg-slate-900/80 backdrop-blur-xl p-6 shadow-xl">
+
+    {% if title %}
+
+    <div class="mb-6">
+
+        <h3 class="text-lg font-bold text-white">
+
+            {{ title }}
+
+        </h3>
+
+        {% if subtitle %}
+
+        <p class="mt-1 text-sm text-slate-400">
+
+            {{ subtitle }}
+
+        </p>
+
+        {% endif %}
+
+    </div>
+
+    {% endif %}
+
+    {{ caller() }}
+
+</div>
+
+{% endmacro %}

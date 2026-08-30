@@ -1,0 +1,162 @@
+<section class="card">
+
+    <h2 class="card-title">
+        Book Appointment
+    </h2>
+
+    <form
+        action="/appointments/book"
+        method="post"
+        class="space-y-5">
+
+        <!-- Client Name -->
+        <div>
+
+            <label>Client Name</label>
+
+            <input
+                type="text"
+                name="full_name"
+                class="input"
+                placeholder="John Smith"
+                required>
+
+        </div>
+
+
+        <!-- Phone -->
+        <div>
+
+            <label>Phone</label>
+
+            <input
+                type="text"
+                name="phone"
+                class="input"
+                placeholder="+1 555 123456">
+
+        </div>
+
+
+        <!-- Email -->
+        <div>
+
+            <label>Email</label>
+
+            <input
+                type="email"
+                name="email"
+                class="input"
+                placeholder="john@email.com">
+
+        </div>
+
+
+        <!-- Service -->
+        <div>
+
+            <label>Service</label>
+
+            <select
+                name="service_name"
+                class="input"
+                required>
+
+                <option value="">
+                    Select a Service
+                </option>
+
+                {% for service in services %}
+
+                <option value="{{ service['name'] }}">
+                    {{ service['name'] }}
+                </option>
+
+                {% endfor %}
+
+            </select>
+
+        </div>
+
+
+        <!-- Staff -->
+        <div>
+
+            <label>Staff</label>
+
+            <select
+                name="staff_id"
+                class="input"
+                required>
+
+                <option value="">
+                    Select Staff
+                </option>
+
+                {% for member in staff %}
+
+                <option value="{{ member['staff_id'] }}">
+                    {{ member['name'] }}
+                </option>
+
+                {% endfor %}
+
+            </select>
+
+        </div>
+
+
+        <!-- Date -->
+        <div>
+
+            <label>Date</label>
+
+            <input
+                type="date"
+                name="appointment_date"
+                class="input"
+                required>
+
+        </div>
+
+
+        <!-- Time -->
+        <div>
+
+            <label>Time</label>
+
+            <input
+                type="time"
+                name="start_time"
+                class="input"
+                required>
+
+        </div>
+
+
+        <!-- Notes -->
+        <div>
+
+            <label>Notes</label>
+
+            <textarea
+                name="notes"
+                rows="3"
+                class="input"
+                placeholder="Appointment notes..."></textarea>
+
+        </div>
+
+
+        <!-- Submit -->
+        <button
+            type="submit"
+            class="btn btn-primary w-full">
+
+            Book Appointment
+
+        </button>
+
+    </form>
+
+</section>

@@ -1,0 +1,216 @@
+<section class="card">
+
+    <h2 class="card-title">
+        Appointment List
+    </h2>
+
+    <div style="overflow-x:auto;">
+
+        <table class="table" style="width:100%;">
+
+            <thead>
+                <tr>
+                    <th style="white-space:nowrap;">Date</th>
+                    <th style="white-space:nowrap;">Time</th>
+                    <th>Client</th>
+                    <th>Service</th>
+                    <th>Staff</th>
+                    <th style="white-space:nowrap;">Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for appointment in appointments %}
+
+                <tr>
+
+                    <!-- DATE -->
+                    <td style="white-space:nowrap;">
+                        {{ appointment.appointment_date }}
+                    </td>
+
+
+                    <!-- TIME -->
+                    <td style="white-space:nowrap;">
+                        {{ appointment.start_time }}
+                    </td>
+
+
+                    <!-- CLIENT -->
+                    <td>
+                        {% if appointment.client_name %}
+                            {{ appointment.client_name }}
+                        {% else %}
+                            {{ appointment.client_id }}
+                        {% endif %}
+                    </td>
+
+
+                    <!-- SERVICE -->
+                    <td>
+                        {% if appointment.service_name %}
+                            {{ appointment.service_name }}
+                        {% else %}
+                            {{ appointment.service_id }}
+                        {% endif %}
+                    </td>
+
+
+                    <!-- STAFF -->
+                    <td style="white-space:nowrap;">
+
+                        {% if appointment.staff_name %}
+
+                            {{ appointment.staff_name }}
+
+                        {% else %}
+
+                            <span style="color:#9ca3af;">
+                                Unassigned
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+
+                    <!-- STATUS -->
+                    <td>
+
+                        <form
+                            method="post"
+                            action="/appointments/status"
+                            style="margin:0;"
+                        >
+
+                            <input
+                                type="hidden"
+                                name="appointment_id"
+                                value="{{ appointment.appointment_id }}"
+                            >
+
+                            <select
+                                name="status_id"
+                                onchange="this.form.submit()"
+                                style="
+                                    width:150px;
+                                    min-width:150px;
+                                    padding:9px 12px;
+                                    border-radius:8px;
+                                    border:1px solid #374151;
+                                    background:#111827;
+                                    color:#ffffff;
+                                    font-size:14px;
+                                    font-weight:500;
+                                    cursor:pointer;
+                                    outline:none;
+                                "
+                            >
+
+                                <option
+                                    value="1"
+                                    {% if appointment.status_id == 1 %}
+                                        selected
+                                    {% endif %}
+                                >
+                                    Pending
+                                </option>
+
+                                <option
+                                    value="2"
+                                    {% if appointment.status_id == 2 %}
+                                        selected
+                                    {% endif %}
+                                >
+                                    Confirmed
+                                </option>
+
+                                <option
+                                    value="3"
+                                    {% if appointment.status_id == 3 %}
+                                        selected
+                                    {% endif %}
+                                >
+                                    Checked In
+                                </option>
+
+                                <option
+                                    value="4"
+                                    {% if appointment.status_id == 4 %}
+                                        selected
+                                    {% endif %}
+                                >
+                                    In Progress
+                                </option>
+
+                                <option
+                                    value="5"
+                                    {% if appointment.status_id == 5 %}
+                                        selected
+                                    {% endif %}
+                                >
+                                    Completed
+                                </option>
+
+                                <option
+                                    value="6"
+                                    {% if appointment.status_id == 6 %}
+                                        selected
+                                    {% endif %}
+                                >
+                                    Cancelled
+                                </option>
+
+                                <option
+                                    value="7"
+                                    {% if appointment.status_id == 7 %}
+                                        selected
+                                    {% endif %}
+                                >
+                                    No Show
+                                </option>
+
+                                <option
+                                    value="8"
+                                    {% if appointment.status_id == 8 %}
+                                        selected
+                                    {% endif %}
+                                >
+                                    Rescheduled
+                                </option>
+
+                            </select>
+
+                        </form>
+
+                    </td>
+
+                </tr>
+
+
+                {% else %}
+
+                <tr>
+
+                    <td
+                        colspan="6"
+                        style="
+                            text-align:center;
+                            padding:30px;
+                        "
+                    >
+                        No appointments found.
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>

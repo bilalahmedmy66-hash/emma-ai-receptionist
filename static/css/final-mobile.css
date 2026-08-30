@@ -1,0 +1,165 @@
+/* Emma V2 — FINAL MOBILE PASS
+   Targeted shell/layout fixes only. Finance page CSS remains untouched.
+*/
+* { box-sizing: border-box; }
+
+@media (max-width: 900px) {
+  html, body { width:100%; max-width:100%; overflow-x:hidden; }
+
+  body.sidebar-open { overflow:hidden; }
+
+  .app {
+    display:flex !important;
+    width:100% !important;
+    max-width:100% !important;
+    height:100dvh !important;
+    min-height:0 !important;
+    overflow:hidden !important;
+  }
+
+  .workspace {
+    flex:1 1 auto !important;
+    width:100% !important;
+    max-width:100% !important;
+    min-width:0 !important;
+    height:100dvh !important;
+    min-height:0 !important;
+    overflow:hidden !important;
+  }
+
+  .emma-page-content {
+    width:100% !important;
+    max-width:100% !important;
+    min-width:0 !important;
+    height:calc(100dvh - 62px) !important;
+    min-height:0 !important;
+    overflow-x:hidden !important;
+    overflow-y:auto !important;
+    padding:14px !important;
+    -webkit-overflow-scrolling:touch;
+  }
+
+  .emma-page-content > * {
+    max-width:100%;
+  }
+
+  .emma-topbar-title { min-width:0; overflow:hidden; }
+  .emma-topbar-title strong { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .emma-topbar-actions { min-width:0; }
+
+  /* Prevent generic controls from creating viewport overflow. */
+  .emma-page-content img,
+  .emma-page-content video,
+  .emma-page-content iframe,
+  .emma-page-content input,
+  .emma-page-content select,
+  .emma-page-content textarea,
+  .emma-page-content button { max-width:100%; }
+
+  /* Existing page tables: keep them inside their own wrappers. */
+  .cl-table-wrap,
+  .tablewrap,
+  .svc-table-wrap,
+  .stf-table-wrap,
+  .finance-table-wrap { max-width:100%; overflow-x:auto; }
+
+  /* Existing page action rows: allow wrapping without stretching buttons. */
+  .cl-actions,
+  .svc-actions,
+  .stf-actions,
+  .actions,
+  .tools { max-width:100%; min-width:0; flex-wrap:wrap; }
+
+  /* Generic modal/dialog safety. */
+  dialog {
+    width:min(92vw, 520px);
+    max-width:calc(100vw - 24px);
+    max-height:calc(100dvh - 32px);
+    margin:auto;
+    overflow:auto;
+  }
+
+  .modal,
+  [role="dialog"] {
+    max-width:calc(100vw - 24px);
+    box-sizing:border-box;
+  }
+}
+
+@media (max-width:600px) {
+  .emma-page-content { padding:12px !important; }
+
+  .emma-topbar {
+    padding-left:12px !important;
+    padding-right:12px !important;
+  }
+
+  .emma-topbar-actions { gap:7px; }
+
+  /* Keep compact action buttons compact. */
+  .cl-small,
+  .svc-small,
+  .stf-small,
+  .small,
+  .finance-small-btn {
+    flex:0 1 auto !important;
+    width:auto !important;
+    max-width:100%;
+    white-space:nowrap;
+  }
+
+  /* Don't let form controls make cards wider than the viewport. */
+  .field,
+  .svc-field,
+  .stf-field,
+  .finance-field,
+  .form-field { min-width:0; max-width:100%; }
+
+  .field input,
+  .field select,
+  .field textarea,
+  .svc-field input,
+  .svc-field textarea,
+  .stf-field input,
+  .finance-field input,
+  .finance-field select,
+  .form-input,
+  .form-select,
+  .form-textarea {
+    width:100% !important;
+    min-width:0 !important;
+  }
+
+  /* Appointment/status controls: select grows, action stays compact. */
+  .actions select { flex:1 1 150px; min-width:0; }
+  .actions .small { flex:0 0 auto !important; }
+
+  /* Mobile card/panel containment without changing their visual design. */
+  .cl-panel,
+  .cl-card,
+  .svc-card,
+  .stf-card,
+  .card,
+  .panel {
+    max-width:100% !important;
+    min-width:0 !important;
+  }
+}
+
+@media (max-width:420px) {
+  .emma-page-content { padding:10px !important; }
+
+  .emma-mobile-menu { width:40px; height:40px; }
+
+  .cl-panel,
+  .svc-card,
+  .stf-card,
+  .card,
+  .panel { padding-left:12px; padding-right:12px; }
+
+  .cl-stats,
+  .stats { gap:8px; }
+
+  .cl-stat,
+  .stat { min-width:0; }
+}

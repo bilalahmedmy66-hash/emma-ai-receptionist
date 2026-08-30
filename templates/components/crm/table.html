@@ -1,0 +1,78 @@
+<section class="card">
+
+    <div class="table-header">
+
+        <h2 class="table-title">
+
+            Client Directory
+
+        </h2>
+
+    </div>
+
+    <table class="table">
+
+        <thead>
+
+            <tr>
+
+                <th>Name</th>
+
+                <th>Phone</th>
+
+                <th>Email</th>
+
+                <th>Actions</th>
+
+            </tr>
+
+        </thead>
+
+        <tbody>
+
+            {% for client in clients %}
+
+            <tr>
+
+                <td>{{ client.full_name }}</td>
+
+                <td>{{ client.phone }}</td>
+
+                <td>{{ client.email }}</td>
+
+                <td>
+
+                    <a
+                        href="/clients/edit/{{ client.client_id }}"
+                        class="btn btn-outline">
+
+                        Edit
+
+                    </a>
+
+                    <form
+                        action="/clients/delete/{{ client.client_id }}"
+                        method="post"
+                        style="display:inline;">
+
+                        <button
+                            class="btn btn-danger"
+                            type="submit">
+
+                            Delete
+
+                        </button>
+
+                    </form>
+
+                </td>
+
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</section>

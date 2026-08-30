@@ -1,0 +1,27 @@
+<section class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+
+    <div class="card">
+        <p class="label">Total Clients</p>
+        <h2 class="stat">{{ clients|length }}</h2>
+    </div>
+
+    <div class="card">
+        <p class="label">VIP Clients</p>
+        <h2 class="stat">
+            {{ clients | selectattr("vip","equalto",1) | list | length }}
+        </h2>
+    </div>
+
+    <div class="card">
+        <p class="label">Active Clients</p>
+        <h2 class="stat">{{ clients|length }}</h2>
+    </div>
+
+    <div class="card">
+        <p class="label">CRM Status</p>
+        <h2 class="stat text-green-500">
+            Healthy
+        </h2>
+    </div>
+
+</section>

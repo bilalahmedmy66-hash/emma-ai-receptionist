@@ -1,0 +1,785 @@
+{% extends "layout/base.html" %}
+
+{% block title %}Finance | Emma{% endblock %}
+
+{% block extra_css %}
+<style>
+.finance-page {
+    max-width: 1450px;
+    margin: 0 auto;
+}
+
+.finance-head {
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:18px;
+    margin-bottom:22px;
+}
+
+.finance-title {
+    margin:0;
+    color:#d9b26e;
+    font-size:clamp(30px,4vw,44px);
+    font-weight:800;
+}
+
+.finance-subtitle {
+    margin:7px 0 0;
+    color:#8e949a;
+    font-size:14px;
+}
+
+.finance-grid {
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:14px;
+    margin-bottom:20px;
+}
+
+.finance-stat {
+    padding:19px;
+    border-radius:15px;
+    border:1px solid rgba(255,255,255,.08);
+    background:#151515;
+}
+
+.finance-stat span {
+    color:#858b91;
+    font-size:12px;
+}
+
+.finance-stat strong {
+    display:block;
+    margin-top:7px;
+    color:#d9b26e;
+    font-size:27px;
+}
+
+.finance-columns {
+    display:grid;
+    grid-template-columns:minmax(300px,380px) minmax(0,1fr);
+    gap:20px;
+    align-items:start;
+}
+
+.finance-card {
+    padding:19px;
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:16px;
+    background:#151515;
+    margin-bottom:20px;
+}
+
+.finance-card h2 {
+    margin:0 0 17px;
+    color:#eee;
+    font-size:18px;
+}
+
+.finance-form {
+    display:grid;
+    gap:12px;
+}
+
+.finance-form-grid {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+}
+
+.finance-field label {
+    display:block;
+    margin-bottom:6px;
+    color:#92979d;
+    font-size:11px;
+}
+
+.finance-field input,
+.finance-field select {
+    width:100%;
+    min-height:43px;
+    padding:10px 11px;
+    border:1px solid rgba(255,255,255,.09);
+    border-radius:9px;
+    background:#202020;
+    color:#fff;
+    outline:none;
+}
+
+.finance-field input:focus,
+.finance-field select:focus {
+    border-color:rgba(217,178,110,.65);
+}
+
+.finance-submit {
+    min-height:44px;
+    border:0;
+    border-radius:10px;
+    background:#d9b26e;
+    color:#111;
+    font-weight:700;
+    cursor:pointer;
+}
+
+.finance-table-wrap {
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+}
+
+.finance-table {
+    width:100%;
+    min-width:720px;
+    border-collapse:collapse;
+}
+
+.finance-table th {
+    padding:11px 9px;
+    color:#777e85;
+    font-size:10px;
+    text-align:left;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    border-bottom:1px solid rgba(255,255,255,.08);
+}
+
+.finance-table td {
+    padding:12px 9px;
+    color:#ddd;
+    font-size:13px;
+    border-bottom:1px solid rgba(255,255,255,.05);
+}
+
+.finance-amount {
+    color:#d9b26e !important;
+    font-weight:700;
+}
+
+.finance-status {
+    display:inline-flex;
+    padding:5px 8px;
+    border-radius:99px;
+    background:#242424;
+    font-size:10px;
+}
+
+.finance-empty {
+    padding:30px;
+    text-align:center;
+    color:#777;
+}
+
+.finance-small-btn {
+    min-height:34px;
+    padding:7px 10px;
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:8px;
+    background:#242424;
+    color:#ddd;
+    cursor:pointer;
+    font-size:11px;
+}
+
+.finance-section-title {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    margin-bottom:15px;
+}
+
+.finance-section-title h2 {
+    margin:0;
+}
+
+@media (max-width:1050px) {
+    .finance-grid {
+        grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+
+    .finance-columns {
+        grid-template-columns:1fr;
+    }
+}
+
+@media (max-width:600px) {
+    /* Finance-only mobile layout. Do not alter the shared CRM/mobile shell. */
+    .finance-page {
+        width:100%;
+        max-width:100%;
+        min-width:0;
+        margin:0;
+        overflow:visible;
+    }
+
+    .finance-head {
+        display:block;
+        width:100%;
+        margin-bottom:16px;
+    }
+
+    .finance-title {
+        font-size:30px;
+        line-height:1.05;
+    }
+
+    .finance-subtitle {
+        max-width:100%;
+        line-height:1.5;
+    }
+
+    .finance-grid {
+        display:grid;
+        grid-template-columns:1fr;
+        width:100%;
+        max-width:100%;
+        gap:10px;
+        margin-bottom:14px;
+    }
+
+    .finance-stat {
+        width:100%;
+        min-width:0;
+        padding:14px 15px;
+        border-radius:13px;
+    }
+
+    .finance-stat strong {
+        font-size:22px;
+        line-height:1.2;
+        overflow-wrap:anywhere;
+    }
+
+    .finance-columns {
+        display:block;
+        width:100%;
+        max-width:100%;
+        min-width:0;
+    }
+
+    .finance-columns > aside,
+    .finance-columns > main {
+        width:100%;
+        max-width:100%;
+        min-width:0;
+    }
+
+    .finance-card {
+        width:100%;
+        max-width:100%;
+        min-width:0;
+        padding:14px;
+        margin-bottom:12px;
+        border-radius:13px;
+        overflow:hidden;
+    }
+
+    .finance-card h2 {
+        font-size:17px;
+        line-height:1.25;
+        margin-bottom:14px;
+    }
+
+    .finance-form,
+    .finance-form-grid {
+        width:100%;
+        max-width:100%;
+        min-width:0;
+    }
+
+    .finance-form-grid {
+        grid-template-columns:1fr;
+        gap:10px;
+    }
+
+    .finance-field {
+        width:100%;
+        max-width:100%;
+        min-width:0;
+    }
+
+    .finance-field input,
+    .finance-field select {
+        display:block;
+        width:100%;
+        max-width:100%;
+        min-width:0;
+        box-sizing:border-box;
+    }
+
+    .finance-submit {
+        width:100%;
+        max-width:100%;
+        min-width:0;
+    }
+
+    .finance-section-title {
+        width:100%;
+        min-width:0;
+        margin-bottom:12px;
+    }
+
+    /* On phones, each table row becomes a compact finance record card.
+       This avoids giant horizontal tables and keeps every value aligned. */
+    .finance-table-wrap {
+        width:100%;
+        max-width:100%;
+        overflow:visible;
+    }
+
+    .finance-table {
+        display:block;
+        width:100%;
+        min-width:0;
+        border-collapse:separate;
+    }
+
+    .finance-table thead {
+        display:none;
+    }
+
+    .finance-table tbody,
+    .finance-table tr {
+        display:block;
+        width:100%;
+    }
+
+    .finance-table tbody tr {
+        margin-bottom:10px;
+        padding:10px 12px;
+        border:1px solid rgba(255,255,255,.07);
+        border-radius:11px;
+        background:#1a1a1a;
+    }
+
+    .finance-table tbody tr:last-child {
+        margin-bottom:0;
+    }
+
+    .finance-table td {
+        display:grid;
+        grid-template-columns:minmax(82px, 36%) minmax(0, 1fr);
+        gap:10px;
+        align-items:center;
+        width:100%;
+        max-width:100%;
+        min-width:0;
+        padding:8px 0;
+        border-bottom:1px solid rgba(255,255,255,.05);
+        font-size:12px;
+        overflow-wrap:anywhere;
+        word-break:break-word;
+    }
+
+    .finance-table td:last-child {
+        border-bottom:0;
+    }
+
+    .finance-table td::before {
+        content:attr(data-label);
+        color:#777e85;
+        font-size:9px;
+        font-weight:700;
+        letter-spacing:.06em;
+        text-transform:uppercase;
+    }
+
+    .finance-table td[colspan] {
+        display:block;
+        border-bottom:0;
+        padding:0;
+    }
+
+    .finance-table td[colspan]::before {
+        display:none;
+    }
+
+    .finance-status {
+        justify-self:start;
+        max-width:100%;
+    }
+
+    .finance-table form {
+        margin:0;
+        width:100%;
+        min-width:0;
+    }
+
+    .finance-small-btn {
+        max-width:100%;
+        white-space:nowrap;
+    }
+}
+
+@media (max-width:380px) {
+    .finance-card {
+        padding:12px;
+    }
+
+    .finance-table tbody tr {
+        padding:9px 10px;
+    }
+
+    .finance-table td {
+        grid-template-columns:76px minmax(0,1fr);
+        gap:8px;
+        font-size:11px;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="finance-page">
+
+    <header class="finance-head">
+        <div>
+            <h1 class="finance-title">Finance</h1>
+            <p class="finance-subtitle">
+                Revenue, payments and invoices in one place.
+            </p>
+        </div>
+    </header>
+
+    <section class="finance-grid">
+
+        <div class="finance-stat">
+            <span>Total Revenue</span>
+            <strong>₹{{ "%.2f"|format(total_revenue) }}</strong>
+        </div>
+
+        <div class="finance-stat">
+            <span>Today's Revenue</span>
+            <strong>₹{{ "%.2f"|format(today_revenue) }}</strong>
+        </div>
+
+        <div class="finance-stat">
+            <span>Pending Payments</span>
+            <strong>₹{{ "%.2f"|format(pending_payments) }}</strong>
+        </div>
+
+        <div class="finance-stat">
+            <span>Pending Invoices</span>
+            <strong>₹{{ "%.2f"|format(pending_invoices) }}</strong>
+        </div>
+
+    </section>
+
+    <div class="finance-columns">
+
+        <aside>
+
+            <section class="finance-card">
+                <h2>Add Revenue</h2>
+
+                <form action="/finance/revenue/add" method="post" class="finance-form">
+
+                    <div class="finance-form-grid">
+                        <div class="finance-field">
+                            <label>Amount</label>
+                            <input type="number" name="amount" min="0" step="0.01" required>
+                        </div>
+
+                        <div class="finance-field">
+                            <label>Date</label>
+                            <input type="date" name="revenue_date" value="{{ today or '' }}" required>
+                        </div>
+                    </div>
+
+                    <div class="finance-field">
+                        <label>Appointment ID (optional)</label>
+                        <input name="appointment_id" placeholder="Appointment ID">
+                    </div>
+
+                    <button class="finance-submit" type="submit">
+                        Add Revenue
+                    </button>
+                </form>
+            </section>
+
+            <section class="finance-card">
+                <h2>Record Payment</h2>
+
+                <form action="/finance/payment/add" method="post" class="finance-form">
+
+                    <div class="finance-field">
+                        <label>Amount</label>
+                        <input type="number" name="amount" min="0" step="0.01" required>
+                    </div>
+
+                    <div class="finance-form-grid">
+                        <div class="finance-field">
+                            <label>Client ID</label>
+                            <input name="client_id" placeholder="Optional">
+                        </div>
+
+                        <div class="finance-field">
+                            <label>Appointment ID</label>
+                            <input name="appointment_id" placeholder="Optional">
+                        </div>
+                    </div>
+
+                    <div class="finance-form-grid">
+                        <div class="finance-field">
+                            <label>Method</label>
+                            <select name="payment_method">
+                                <option>Cash</option>
+                                <option>UPI</option>
+                                <option>Card</option>
+                                <option>Bank Transfer</option>
+                                <option>Other</option>
+                            </select>
+                        </div>
+
+                        <div class="finance-field">
+                            <label>Status</label>
+                            <select name="payment_status">
+                                <option>Paid</option>
+                                <option>Pending</option>
+                                <option>Failed</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="finance-field">
+                        <label>Transaction Reference</label>
+                        <input name="transaction_reference" placeholder="Optional">
+                    </div>
+
+                    <button class="finance-submit" type="submit">
+                        Record Payment
+                    </button>
+                </form>
+            </section>
+
+            <section class="finance-card">
+                <h2>Create Invoice</h2>
+
+                <form action="/finance/invoice/add" method="post" class="finance-form">
+
+                    <div class="finance-form-grid">
+                        <div class="finance-field">
+                            <label>Client ID</label>
+                            <input name="client_id" placeholder="Optional">
+                        </div>
+
+                        <div class="finance-field">
+                            <label>Appointment ID</label>
+                            <input name="appointment_id" placeholder="Optional">
+                        </div>
+                    </div>
+
+                    <div class="finance-form-grid">
+                        <div class="finance-field">
+                            <label>Total</label>
+                            <input type="number" name="total" min="0" step="0.01" required>
+                        </div>
+
+                        <div class="finance-field">
+                            <label>Tax</label>
+                            <input type="number" name="tax" min="0" step="0.01" value="0">
+                        </div>
+                    </div>
+
+                    <div class="finance-form-grid">
+                        <div class="finance-field">
+                            <label>Discount</label>
+                            <input type="number" name="discount" min="0" step="0.01" value="0">
+                        </div>
+
+                        <div class="finance-field">
+                            <label>Status</label>
+                            <select name="invoice_status">
+                                <option>Pending</option>
+                                <option>Paid</option>
+                                <option>Cancelled</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button class="finance-submit" type="submit">
+                        Create Invoice
+                    </button>
+                </form>
+            </section>
+
+        </aside>
+
+        <main>
+
+            <section class="finance-card">
+
+                <div class="finance-section-title">
+                    <h2>Recent Revenue</h2>
+                </div>
+
+                <div class="finance-table-wrap">
+                    <table class="finance-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Amount</th>
+                                <th>Appointment</th>
+                                <th>Created</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                        {% for row in revenue_rows %}
+                            <tr>
+                                <td data-label="Date">{{ row.revenue_date or "—" }}</td>
+                                <td class="finance-amount" data-label="Amount">
+                                    ₹{{ "%.2f"|format(row.amount or 0) }}
+                                </td>
+                                <td data-label="Appointment">{{ row.appointment_id or "—" }}</td>
+                                <td data-label="Created">{{ row.created_at or "—" }}</td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="4">
+                                    <div class="finance-empty">
+                                        No revenue records yet.
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+            </section>
+
+            <section class="finance-card">
+
+                <div class="finance-section-title">
+                    <h2>Payments</h2>
+                </div>
+
+                <div class="finance-table-wrap">
+                    <table class="finance-table">
+                        <thead>
+                            <tr>
+                                <th>Payment</th>
+                                <th>Client</th>
+                                <th>Amount</th>
+                                <th>Method</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                        {% for row in payment_rows %}
+                            <tr>
+                                <td data-label="Payment">{{ row.payment_id[:8] }}...</td>
+                                <td data-label="Client">{{ row.client_id or "—" }}</td>
+                                <td class="finance-amount" data-label="Amount">
+                                    ₹{{ "%.2f"|format(row.amount or 0) }}
+                                </td>
+                                <td data-label="Method">{{ row.payment_method or "—" }}</td>
+                                <td data-label="Status">
+                                    <span class="finance-status">
+                                        {{ row.payment_status }}
+                                    </span>
+                                </td>
+                                <td data-label="Action">
+                                    {% if row.payment_status != "Paid" %}
+                                    <form action="/finance/payment/status" method="post">
+                                        <input type="hidden" name="payment_id" value="{{ row.payment_id }}">
+                                        <input type="hidden" name="status" value="Paid">
+                                        <button class="finance-small-btn" type="submit">
+                                            Mark Paid
+                                        </button>
+                                    </form>
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="6">
+                                    <div class="finance-empty">
+                                        No payments recorded yet.
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+            </section>
+
+            <section class="finance-card">
+
+                <div class="finance-section-title">
+                    <h2>Invoices</h2>
+                </div>
+
+                <div class="finance-table-wrap">
+                    <table class="finance-table">
+                        <thead>
+                            <tr>
+                                <th>Invoice</th>
+                                <th>Client</th>
+                                <th>Total</th>
+                                <th>Tax</th>
+                                <th>Discount</th>
+                                <th>Final</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                        {% for row in invoice_rows %}
+                            <tr>
+                                <td data-label="Invoice">{{ row.invoice_id[:8] }}...</td>
+                                <td data-label="Client">{{ row.client_id or "—" }}</td>
+                                <td data-label="Total">₹{{ "%.2f"|format(row.total or 0) }}</td>
+                                <td data-label="Tax">₹{{ "%.2f"|format(row.tax or 0) }}</td>
+                                <td data-label="Discount">₹{{ "%.2f"|format(row.discount or 0) }}</td>
+                                <td class="finance-amount" data-label="Final">
+                                    ₹{{ "%.2f"|format(row.final_amount or 0) }}
+                                </td>
+                                <td data-label="Status">
+                                    <span class="finance-status">
+                                        {{ row.invoice_status }}
+                                    </span>
+                                </td>
+                                <td data-label="Action">
+                                    {% if row.invoice_status != "Paid" %}
+                                    <form action="/finance/invoice/status" method="post">
+                                        <input type="hidden" name="invoice_id" value="{{ row.invoice_id }}">
+                                        <input type="hidden" name="status" value="Paid">
+                                        <button class="finance-small-btn" type="submit">
+                                            Mark Paid
+                                        </button>
+                                    </form>
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="8">
+                                    <div class="finance-empty">
+                                        No invoices created yet.
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+</div>
+{% endblock %}

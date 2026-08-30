@@ -1,0 +1,25 @@
+Business Name: Emma Demo Salon
+
+Working Hours:
+Monday-Saturday
+9:00 AM - 7:00 PM
+
+Services
+
+Hair Cut
+₹300
+
+Hair Spa
+₹800
+
+Facial
+₹1200
+
+Policies
+
+Appointments can be cancelled up to 24 hours before the appointment.
+
+No refunds after completed services.
+
+Contact:
++91XXXXXXXXXX

@@ -1,0 +1,5 @@
+{% extends "layout/base.html" %}
+{% block title %}Workspaces{% endblock %}
+{% block content %}
+<div style="padding:24px"><h1>Workspaces</h1><p style="opacity:.7">Choose a workspace to continue.</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:20px">{% for workspace in workspaces %}<article style="padding:18px;border:1px solid #e5e5e5;border-radius:16px;background:white"><h2 style="margin-top:0">{{ workspace.name }}</h2><p>{{ workspace.industry }}</p><p>{{ workspace.employees }} employees · {{ workspace.customers }} customers</p><strong>{{ workspace.status }}</strong></article>{% endfor %}</div></div>
+{% endblock %}

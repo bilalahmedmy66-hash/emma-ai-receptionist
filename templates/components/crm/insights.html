@@ -1,0 +1,113 @@
+<section class="card">
+
+    <div class="flex items-center justify-between mb-6">
+
+        <div>
+
+            <h2 class="card-title">
+
+                🤖 Emma AI Insights
+
+            </h2>
+
+            <p class="label">
+
+                Business recommendations generated from your CRM.
+
+            </p>
+
+        </div>
+
+        <span class="btn btn-secondary">
+
+            AI Active
+
+        </span>
+
+    </div>
+
+    <div class="space-y-5">
+
+        {% if clients|length == 0 %}
+
+        <div class="card">
+
+            <h3>No client data available.</h3>
+
+            <p class="label">
+
+                Add clients to start receiving AI recommendations.
+
+            </p>
+
+        </div>
+
+        {% else %}
+
+        <div class="card">
+
+            <h3>
+
+                📈 CRM Health
+
+            </h3>
+
+            <p>
+
+                Emma is currently managing
+
+                <strong>{{ clients|length }}</strong>
+
+                client{% if clients|length != 1 %}s{% endif %}.
+
+            </p>
+
+        </div>
+
+        <div class="card">
+
+            <h3>
+
+                ⭐ VIP Clients
+
+            </h3>
+
+            <p>
+
+                You currently have
+
+                <strong>
+
+                {{ clients | selectattr("vip","equalto",1) | list | length }}
+
+                </strong>
+
+                VIP client{% if (clients | selectattr("vip","equalto",1) | list | length) != 1 %}s{% endif %}.
+
+            </p>
+
+        </div>
+
+        <div class="card">
+
+            <h3>
+
+                💡 Recommendation
+
+            </h3>
+
+            <p>
+
+                Continue growing your CRM by collecting email addresses and
+                booking history. Emma will soon generate personalized follow-up
+                reminders, revenue forecasts, and customer retention insights.
+
+            </p>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
